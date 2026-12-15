@@ -1,0 +1,25 @@
+workflows:
+  solar-engineer-pro-android:
+    name: SOLAR ENGINEER PRO - Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+      vars:
+        SUPABASE_URL: "https://xwwbxflpjhkkaboasycl.supabase.co"
+        # Add SUPABASE_PUBLISHABLE_KEY as a secure environment variable in Codemagic.
+        SUPABASE_PUBLISHABLE_KEY: $SUPABASE_PUBLISHABLE_KEY
+    scripts:
+      - name: Generate Android platform files
+        script: |
+          flutter create --platforms=android --org com.solarengineerpro .
+      - name: Install Flutter dependencies
+        script: |
+          flutter pub get
+      - name: Build debug APK for phone testing
+        script: |
+          flutter build apk --debug \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY"
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
